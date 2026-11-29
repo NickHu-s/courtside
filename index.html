@@ -280,6 +280,36 @@
 
   a{color:inherit;}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  .visual-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:15px 16px;border:1px solid var(--border);border-radius:16px;background:var(--ink);color:var(--ground);text-decoration:none}
+  .visual-entry .disp{font-size:24px;text-transform:uppercase}
+  .visual-entry span:last-child{font-size:14px;font-weight:800}
+  .visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .visual-tile{display:flex;flex-direction:column;gap:8px;min-width:0;padding:9px 9px 12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none}
+  .visual-tile strong{padding:0 4px;font-size:15px}
+  .visual-card{margin:0 0 14px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+  .visual-card h1{font-size:23px}
+  .visual-card h3{font-size:18px}
+  .visual-card p{font-size:15px;line-height:1.45;margin:8px 0 0}
+  .visual-inline{margin-top:12px}
+  .visual-inline .visual-card{box-shadow:none}
+  .visual-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .visual-open{flex-shrink:0;display:inline-flex;min-height:44px;align-items:center;color:var(--ink);font-size:14px;font-weight:800;text-underline-offset:3px}
+  .visual-diagram{display:block;width:100%;height:auto;background:#17203a;border-radius:11px;overflow:hidden}
+  .visual-diagram .figure{fill:none;stroke:#f3f1e4;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .visual-diagram .soft{fill:none;stroke:#94a0be;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .visual-diagram .guide{fill:none;stroke:#94a0be;stroke-width:1.5;stroke-dasharray:4 5}
+  .visual-diagram .accent{fill:none;stroke:#d8f24a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .visual-diagram .ball{fill:#d8f24a;stroke:#17203a;stroke-width:1.5}
+  .visual-diagram .label{fill:#f3f1e4;font:800 13px system-ui,sans-serif}
+  .visual-diagram .muted{fill:#c4cde2;font:700 11px system-ui,sans-serif}
+  .visual-diagram .highlight{fill:#d8f24a;font:800 13px system-ui,sans-serif}
+  .visual-diagram .warning{fill:#ffae90;font:800 13px system-ui,sans-serif}
+  .visual-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .visual-controls button{min-height:44px;padding:5px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:14px;font-weight:800;cursor:pointer}
+  .visual-controls button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+  .visual-card :focus-visible,.visual-entry:focus-visible,.visual-tile:focus-visible{outline:3px solid var(--watch);outline-offset:3px}
+  .visual-note{color:var(--ink-soft)}
+  @media(max-width:350px){.visual-grid{grid-template-columns:1fr}}
 </style>
 
 <div id="app"></div>
@@ -5020,9 +5050,330 @@
     return null;
   }
 
+  /* ============ COACHING VISUALS ============ */
+  var visuals = {
+    grip: {title:'Grip finder', modes:{
+      continental:['Continental','Serve, volley, overhead and slice. Think of holding a hammer.'],
+      eastern:['Eastern forehand','Feel the palm behind the handle.'],
+      semi:['Semi-Western','Roll the hand one bevel farther under the handle from Eastern.'],
+      western:['Western','The index knuckle sits on the bottom bevel.'],
+      one:['One-handed backhand','Start with the index knuckle on the top bevel.'],
+      two:['Two-handed backhand','A common starting grip is Continental below and an Eastern forehand grip with the top hand.']
+    }},
+    contact: {title:'Contact point', modes:{
+      forehand:['Forehand','Meet the ball a little in front and to the side, with room for your arm.'],
+      backhand:['Backhand','Make room on your backhand side and meet the ball in front. One- and two-handed contact can differ.'],
+      volley:['Volley','Meet the ball in front with a short motion and a stable racquet face.'],
+      overhead:['Overhead','Move under the ball early, then reach up and meet it slightly in front.']
+    }},
+    toss: {title:'Serve toss', modes:{
+      window:['Contact window','Reach up to meet the ball slightly in front. Use this as a starting window for a basic serve.'],
+      behind:['Too far behind','Keep the toss in front enough to reach without leaning backward.'],
+      forward:['Too far forward','Bring the toss back toward a comfortable reach. Stay balanced through contact.'],
+      across:['Across the body','From behind the server, check that the ball stays near the hitting shoulder instead of crossing over.']
+    }},
+    split: {title:'Split-step timing', modes:{
+      timing:['Timing','Start a small hop as the opponent is about to hit. Land around their contact and push toward the ball.'],
+      late:['Late split','If you are still waiting when the ball leaves their strings, start the hop a little earlier.'],
+      early:['Early split','If you have already landed and stopped, time the hop closer to the opponent’s hit.']
+    }},
+    court: {title:'Court & drill maps', modes:{
+      cross:['Crosscourt','Rally diagonally. Give yourself room inside the sideline.'],
+      line:['Down the line','Aim along the same side with room inside the sideline.'],
+      depth:['Deep target','Aim for the back third of the opposite court, with margin inside the baseline.'],
+      approach:['Approach & close','Hit an approach, move forward, and split as your opponent hits.'],
+      recover:['Recover after a shot','Move toward a spot that covers the opponent’s likely angles. The best spot changes with their position.'],
+      serve:['Serve targets','Serve into the diagonal service box. Pick a target with room inside the lines.']
+    }},
+    sequence: {title:'Stroke sequences', modes:{
+      forehand:['Forehand','Turn together. Meet in front. Finish balanced.'],
+      backhand:['Backhand','Turn your shoulders. Meet in front. Finish through the shot.'],
+      serve:['Serve','Toss and load. Reach up. Land balanced.'],
+      volley:['Volley','Split and turn. Meet in front. Keep the finish compact.'],
+      overhead:['Overhead','Turn and track. Reach up. Regain balance.'],
+      movement:['Movement','Split. Push toward the ball. Recover for the next shot.']
+    }}
+  };
+  var handed = 'right';
+  try{ if(localStorage.getItem('courtside_hand') === 'left') handed = 'left'; }catch(e){}
+
+  function visualMode(id, mode){
+    var modes = visuals[id].modes;
+    return Object.hasOwn(modes, mode) ? mode : Object.keys(modes)[0];
+  }
+
+  function visualRoute(id, mode, from){
+    return '#/visuals/'+id+(mode?'/'+mode:'')+(from?'?from='+encodeURIComponent(from):'');
+  }
+
+  function diagramLabel(x,y,text,cls){
+    return '<text class="'+(cls||'label')+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+esc(text)+'</text>';
+  }
+
+  function ball(x,y,r){
+    return '<circle class="ball" cx="'+x+'" cy="'+y+'" r="'+(r||6)+'"/>';
+  }
+
+  function diagramArrow(x,y,endX,endY,cls){
+    var angle = Math.atan2(endY-y,endX-x);
+    var a = [endX-9*Math.cos(angle-.55),endY-9*Math.sin(angle-.55)];
+    var b = [endX-9*Math.cos(angle+.55),endY-9*Math.sin(angle+.55)];
+    return '<path class="'+(cls||'accent')+'" d="M'+x+' '+y+'L'+endX+' '+endY+'M'+a.join(' ')+'L'+endX+' '+endY+' '+b.join(' ')+'"/>';
+  }
+
+  function gripDiagram(mode){
+    var right = {continental:2,eastern:3,semi:4,western:5,one:1,two:2};
+    var lower = right[mode];
+    if(handed==='left' && lower!==1) lower=10-lower;
+    var upper=handed==='left'?3:7;
+    var numbers=[[158,49],[191,63],[204,96],[191,130],[158,144],[125,130],[112,96],[125,63]];
+    var points=[[132,31],[184,31],[220,67],[220,117],[184,153],[132,153],[96,117],[96,67]];
+    var faces=points.map(function(point,i){
+      var marked = i+1===lower || (mode==='two' && i+1===upper);
+      return '<path d="M158 92L'+point.join(' ')+' '+points[(i+1)%8].join(' ')+'Z" fill="'+(i+1===lower?'#d8f24a':marked?'#81daca':'#263250')+'" stroke="#8290ae" stroke-width="1"/>'+
+        '<text x="'+numbers[i][0]+'" y="'+numbers[i][1]+'" text-anchor="middle" style="font:800 13px system-ui;fill:'+(marked?'#17203a':'#f3f1e4')+'">'+(i+1)+'</text>';
+    }).join('');
+    return diagramLabel(158,19,'VIEW FROM THE BUTT CAP','muted')+faces+
+      '<path class="soft" d="M233 46l13-11q7-5 11 1l7 13m-31-3-5 22 3 15 9 12 3 24 18 7 17-16 5-23-7-25-11-16-6 6 5 11"/>'+
+      '<circle cx="239" cy="79" r="4" fill="#d8f24a"/><circle cx="252" cy="112" r="4" fill="#d8f24a"/>'+
+      diagramLabel(264,79,'KNUCKLE','muted')+diagramLabel(271,113,'HEEL','muted')+
+      diagramLabel(158,176,mode==='two'?'BOTTOM '+lower+'  /  TOP '+upper:'BEVEL '+lower+'  /  KNUCKLE + HEEL PAD','highlight');
+  }
+
+  function contactDiagram(mode, detail){
+    var aerial=mode==='overhead';
+    var letters=contactDetails(mode)[detail][0];
+    var points=aerial?[[110,51],[157,25],[204,48]]:[[103,110],[155,104],[207,94],[257,80]];
+    var index={late:0,close:1,window:2,reach:3}[detail] ?? (aerial?1:2);
+    if(aerial && detail==='window') index=1;
+    if(aerial && index>=points.length) index=2;
+    var selected=points[index];
+    var mirror=(handed==='left') !== (mode==='backhand');
+    var player=aerial?
+      '<circle class="figure" cx="143" cy="78" r="12"/><path class="figure" d="M144 91l-4 36 -20 25m20-25 23 25m-19-53 15-22 6-30m-21 50-24 8"/><ellipse class="figure" cx="162" cy="33" rx="7" ry="12"/>' :
+      '<circle class="figure" cx="142" cy="72" r="11"/><path class="figure" d="M125 93q17-9 31 0l-6 38 -23 22m23-22 19 22m-44-60-14 17m45-17 18 10 16-6m0 0 10-3"/><ellipse class="figure" cx="208" cy="87" rx="12" ry="6" transform="rotate(-26 208 87)"/>';
+    var target=points.map(function(p,i){
+      return i===index?'<circle class="'+(detail==='window'?'accent':'soft')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="12"/>'+ball(p[0],p[1]):
+        '<circle class="guide" cx="'+p[0]+'" cy="'+p[1]+'" r="8"/>';
+    }).join('');
+    return diagramLabel(158,18,aerial?'SIDE VIEW':'CONTACT POSITIONS','muted')+
+      '<g'+(mirror?' transform="translate(316 0) scale(-1 1)"':'')+'><path class="guide" d="M61 152h194"/>'+player+
+      '<path class="guide" d="M'+selected[0]+' '+(selected[1]+13)+'V151"/>'+target+'</g>'+
+      diagramLabel(158,174,letters,detail==='window'?'highlight':'warning');
+  }
+
+  function tossDiagram(mode){
+    var rear=mode==='across';
+    var x={window:181,behind:113,forward:232,across:115}[mode];
+    var origin=rear?146:156;
+    var player=rear?
+      '<circle class="figure" cx="157" cy="100" r="11"/><path class="figure" d="M157 113v28m0 0-17 20m17-20 17 20m-16-42 23-18 8-29m-32 46-23-19"/>' :
+      '<circle class="figure" cx="141" cy="100" r="11"/><path class="figure" d="M145 112l-2 28-18 22m18-22 22 22m-17-45 20-20 11-31m-30 51-24-12"/>';
+    return diagramLabel(158,18,rear?'REAR VIEW':'SIDE VIEW','muted')+
+      '<g'+(handed==='left'?' transform="translate(316 0) scale(-1 1)"':'')+'><path class="soft" d="M70 162h177"/><path class="guide" d="M150 153V34"/>'+
+      '<rect x="'+(rear?179:163)+'" y="29" width="33" height="29" rx="8" fill="#d8f24a" fill-opacity=".16" stroke="#d8f24a" stroke-dasharray="4 4"/>'+
+      player+'<path class="'+(mode==='window'?'accent':'soft')+'" stroke-dasharray="5 4" d="M'+origin+' 108Q'+x+' 92 '+x+' 45"/>'+ball(x,45,7)+'</g>'+
+      (rear?'':diagramLabel(handed==='left'?50:266,151,'NET','muted'))+
+      diagramLabel(158,180,visuals.toss.modes[mode][0],mode==='window'?'highlight':'warning');
+  }
+
+  function pose(head,lines){
+    return '<circle class="figure" cx="'+head[0]+'" cy="'+head[1]+'" r="7"/><path class="figure" d="'+lines+'"/>';
+  }
+
+  function splitDiagram(mode){
+    var states=[
+      pose([0,64],'M0 73v31m0-20-15 11m15-11 15 11M0 104l-14 28m14-28 14 28'),
+      pose([0,66],'M0 75v29m0-20-17 7m17-7 17 7M0 104l-17 24m17-24 17 24'),
+      pose([4,69],'M1 78l-8 28m5-21-17 13m17-13 16 6M-7 106l-17 22m17-22 23 18')
+    ];
+    var labels=mode==='late'?['Opponent loads','Ball leaves','Late hop']:
+      mode==='early'?['Early hop','Waiting','Delayed push']:['Opponent loads','Split and land','Push to ball'];
+    if(mode==='late') states=[states[0],states[0],states[1]];
+    if(mode==='early') states=[states[1],states[0],states[2]];
+    return diagramLabel(158,21,'OPPONENT’S CONTACT','muted')+'<path class="guide" d="M158 28v111"/>'+
+      states.map(function(body,i){
+        return '<g transform="translate('+[51,158,265][i]+' 0)">'+body+
+          '<path class="soft" d="M-25 134h50"/>'+diagramLabel(0,159,labels[i],i===1?'highlight':'muted')+'</g>';
+      }).join('')+ball(158,41);
+  }
+
+  function courtDiagram(mode){
+    var plans={
+      cross:[140,152,177,48,166,34,14,28],line:[138,152,138,48,134,34,12,28],
+      depth:[148,154,166,42,134,32,48,29],approach:[141,147,174,49,168,34,13,25],
+      recover:[137,155,175,50,168,34,13,28],serve:[166,169,145,79,136,69,17,17]
+    };
+    var p=plans[mode];
+    var extra=mode==='approach'?diagramArrow(142,139,151,110,'soft'):
+      mode==='recover'?diagramArrow(139,154,152,157,'soft'):'';
+    return '<rect x="115" y="15" width="86" height="158" rx="6" fill="#244c52"/>'+
+      '<path class="soft" d="M124 20h68v148h-68zM132 20v148m52-148v148M132 54h52m-52 80h52M158 54v80"/>'+
+      '<path class="figure" d="M119 94h78" style="stroke-width:2"/>'+
+      '<rect x="'+p[4]+'" y="'+p[5]+'" width="'+p[6]+'" height="'+p[7]+'" rx="3" fill="#d8f24a" fill-opacity=".23" stroke="#d8f24a" stroke-width="1"/>'+
+      diagramArrow(p[0],p[1],p[2],p[3])+ball(p[0],p[1],5)+extra+
+      diagramLabel(78,53,'TARGET','highlight')+diagramLabel(77,154,'YOU','muted')+
+      (extra?diagramLabel(244,120,'MOVE','muted'):'');
+  }
+
+  function sequenceDiagram(mode){
+    var neutral=pose([0,63],'M0 71v37m0-25-14 12m14-12 13 10M0 108l-13 25m13-25 12 25');
+    var turn=pose([-3,65],'M-3 73l5 32m-3-22-17 5 -13-4m30-1 11 9m-8 13-17 29m17-29 15 29');
+    var hit=pose([0,64],'M0 73l-3 32m2-24 16 8 17-6m-32-2-16 10m13 14-14 27m14-27 17 27');
+    var backhand=pose([0,64],'M0 73l-3 32m2-24 14 9 19-7m-30-1 12 14 18-13m-35 22-14 27m14-27 17 27');
+    var finish=pose([2,63],'M2 72l-4 35m2-24-12-16 -11 6m23 10 11 3m-13 21-13 25m13-25 16 25');
+    var load=pose([1,65],'M1 73l-3 35m3-23 14-19 6-18m-20 37-19-15m16 38-13 24m13-24 14 24');
+    var reach=pose([1,68],'M1 76l-2 30m1-22 13-23 3-18m-16 40-15 11m14 12-11 26m11-26 12 23');
+    var compact=pose([1,67],'M1 75v31m0-24 15 9 13-7m-28-2-14 8m14 16-14 24m14-24 16 24');
+    var step=pose([4,71],'M2 79l-8 28m6-21 18 4m-18-4-17 9m11 12-18 23m18-23 22 20');
+    var racket='<path class="accent" d="M20 85l10-5m9-9c-7-1-13 11-7 13s13-11 7-13Z"/>';
+    var highRacket='<path class="accent" d="M16 45l3-9m2-11c-5 0-8 11-3 12s8-12 3-12Z"/>';
+    var sets={
+      forehand:[[turn,hit+racket,finish],['Turn','Contact','Finish']],
+      backhand:[[turn,backhand+racket,finish],['Turn','Contact','Finish']],
+      serve:[[load,reach+highRacket,finish],['Toss & load','Reach','Land']],
+      volley:[[neutral,compact+racket,compact+racket],['Split','Contact','Compact finish']],
+      overhead:[[load,reach+highRacket,neutral],['Turn & track','Reach','Recover']],
+      movement:[[neutral,step,neutral],['Split','Push','Recover']]
+    };
+    var set=sets[mode];
+    return set[0].map(function(body,i){
+      var flip = (handed==='left') !== (mode==='backhand');
+      return '<g transform="translate('+[49,158,267][i]+' 0)"><rect x="-47" y="29" width="94" height="115" rx="10" fill="#263250"/>'+
+        '<g'+(flip?' transform="scale(-1 1)"':'')+'>'+body+'</g>'+
+        diagramLabel(0,168,set[1][i],i===1?'highlight':'muted')+'</g>';
+    }).join('');
+  }
+
+  function visualDiagram(id, mode, detail){
+    var drawers={grip:gripDiagram,contact:contactDiagram,toss:tossDiagram,split:splitDiagram,court:courtDiagram,sequence:sequenceDiagram};
+    var title=visuals[id].title+' — '+visuals[id].modes[mode][0];
+    if(id==='contact') title+=' — '+contactDetails(mode)[detail][0];
+    return '<svg class="visual-diagram" viewBox="0 0 316 188" role="img" aria-label="'+esc(title)+'">'+drawers[id](mode,detail)+'</svg>';
+  }
+
+  function contactDetails(mode){
+    if(mode==='overhead') return {
+      window:['Contact window','Reach up and slightly in front.'],
+      late:['Behind you','Move back early so the ball stays in front of your reach.'],
+      reach:['Too far forward','Adjust your feet so you can reach up comfortably.']
+    };
+    return {
+      window:['Contact window','Leave room between your body and the ball.'],
+      late:['Late','Contact has drifted back beside your body. Get ready a little earlier.'],
+      close:['Jammed','The ball is close to your body. Make space with small adjustment steps.'],
+      reach:['Reaching','The ball is too far away. Move your feet to close the gap.']
+    };
+  }
+
+  function visualOptions(kind, selected, options, label){
+    return '<div class="visual-controls" role="group" aria-label="'+label+'">'+Object.keys(options).map(function(key){
+      return '<button type="button" data-visual-control="'+kind+'" data-value="'+key+'" aria-pressed="'+(key===selected)+'">'+options[key][0]+'</button>';
+    }).join('')+'</div>';
+  }
+
+  function visualCard(id, mode, detail, from, full){
+    var item=visuals[id];
+    mode=visualMode(id,mode);
+    var details=id==='contact'?contactDetails(mode):null;
+    detail=details && Object.hasOwn(details,detail)?detail:'window';
+    var canMirror=['grip','contact','toss','sequence'].includes(id);
+    var heading=full?'h1':'h3';
+    var selected=item.modes[mode][0];
+    return '<article class="visual-card" data-visual="'+id+'" data-mode="'+mode+'" data-detail="'+detail+'" data-from="'+from+'" data-full="'+full+'">'+
+      '<div class="visual-head"><'+heading+'>'+item.title+'</'+heading+'>'+
+      (full?'':'<a class="visual-open" href="'+visualRoute(id,mode+(id==='contact'&&detail!=='window'?'/'+detail:''),from)+'">Enlarge</a>')+'</div>'+
+      (full?visualOptions('mode',mode,item.modes,item.title+' options'):'')+
+      (canMirror && full?visualOptions('hand',handed,{right:['Right-handed'],left:['Left-handed']},'Playing hand'):'')+
+      (details && full?visualOptions('detail',detail,details,'Contact examples'):'')+
+      visualDiagram(id,mode,detail)+
+      (!full?'<p><strong>'+selected+'</strong></p>':'')+
+      '<p class="visual-note">'+(details && detail!=='window'?details[detail][1]:item.modes[mode][1])+'</p></article>';
+  }
+
+  function visualLibrary(){
+    return '<main class="view"><div class="lede"><h1 class="disp">Visuals</h1><p>Pick a diagram to show on court.</p></div><div class="visual-grid">'+
+      Object.keys(visuals).map(function(id){
+        return '<a class="visual-tile" href="'+visualRoute(id)+'">'+visualDiagram(id,visualMode(id),'window')+'<strong>'+visuals[id].title+'</strong></a>';
+      }).join('')+'</div></main>';
+  }
+
+  function inlineVisuals(items, from){
+    if(!items.length) return '';
+    return '<div class="visual-inline">'+items.map(function(item){
+      return visualCard(item[0],item[1],item[2],from,false);
+    }).join('')+'</div>';
+  }
+
+  function relatedVisuals(stroke, symptom, cause){
+    var label=(symptom.label+' '+cause.label).toLowerCase();
+    var drills=cause.drills.join(' ').toLowerCase();
+    var check=cause.checkpoint;
+    var items=[];
+    if(check==='grip' || /grip fumb|grip too flat|continental/.test(label)){
+      var grip=stroke==='forehand'?(/flat/.test(label)?'semi':'eastern'):stroke==='backhand'?(/one.hand/.test(label)?'one':'two'):'continental';
+      items.push(['grip',grip]);
+    }
+    if(stroke==='serve' && (check==='toss' || /toss/.test(label))){
+      var toss=/behind/.test(label)?'behind':/far in front/.test(label)?'forward':/across/.test(label)?'across':'window';
+      items.push(['toss',toss]);
+    }
+    if(check==='contact' || /late contact|jammed|reaching|contact point/.test(label)){
+      if(stroke==='serve'){
+        if(!items.some(function(item){return item[0]==='toss';})) items.push(['toss','window']);
+      }else if(stroke!=='movement'){
+        var contact=/late|behind/.test(label)?'late':/jammed|too close/.test(label)?(stroke==='overhead'?'window':'close'):/reach|far in front/.test(label)?'reach':'window';
+        items.push(['contact',stroke,contact]);
+      }
+    }
+    if(check==='split' || /split.step/.test(label)){
+      items.push(['split',/too early/.test(cause.label.toLowerCase())?'early':/late|missing|no split/.test(label)?'late':'timing']);
+    }
+    if(check==='recover' || /recover.*position|recovery spot/.test(label)) items.push(['court','recover']);
+    if(stroke==='serve' && /target|service box|inside the box/.test(drills)) items.push(['court','serve']);
+    if(stroke!=='serve'){
+      var targets={cross:/crosscourt|cross.court/,line:/down.the.line/,approach:/approach.*(close|net)/,depth:/deep target|depth target|back third/};
+      Object.keys(targets).forEach(function(mode){
+        if(targets[mode].test(drills)) items.push(['court',mode]);
+      });
+    }
+    if(['prep','path','finish','ready','first','balance'].includes(check)) items.push(['sequence',stroke]);
+    return items;
+  }
+
+  function handleVisualControl(event){
+        var button=event.target.closest('[data-visual-control]');
+        if(!button) return;
+        var app=event.currentTarget;
+        var widget=button.closest('[data-visual]');
+        var kind=button.dataset.visualControl;
+        var choice=button.dataset.value;
+        var id=widget.dataset.visual;
+        var mode=kind==='mode'?choice:widget.dataset.mode;
+        var detail=kind==='detail'?choice:kind==='mode'?'window':widget.dataset.detail;
+        if(kind==='hand'){
+          handed=choice;
+          try{ localStorage.setItem('courtside_hand',handed); }catch(e){}
+        }
+        widget.outerHTML=visualCard(id,mode,detail,widget.dataset.from,true);
+        var replacement=app.querySelector('[data-visual-control="'+kind+'"][data-value="'+choice+'"]');
+        if(replacement) replacement.focus({preventScroll:true});
+        if(kind!=='hand'){
+          var suffix=id==='contact'&&detail!=='window'?'/'+detail:'';
+          history.replaceState(null,'',visualRoute(id,mode+suffix,widget.dataset.from));
+        }
+  }
+
   function parseHash(){
     var h = location.hash.replace(/^#\/?/, '');
-    var parts = h.split('/').filter(Boolean);
+    var address = h.split('?');
+    var parts = address[0].split('/').filter(Boolean);
+    if(parts[0] === 'visuals'){
+      var id=parts[1];
+      var requested=new URLSearchParams(address[1]).get('from') || '';
+      var from=/^#\/(forehand|backhand|serve|volley|overhead|movement)(\/s[0-9]+(\/c[0-9]+)?)?$/.test(requested)?requested:'';
+      return Object.hasOwn(visuals,id)?{view:'visual',id:id,mode:parts[2],detail:parts[3],from:from}:{view:'visuals'};
+    }
     if(parts[0] && STROKE_IDS.indexOf(parts[0]) !== -1){
       var strokeId = parts[0];
       if(parts[1] && parts[2]){
@@ -5085,6 +5436,7 @@
       '<main class="view">' +
         '<div class="lede"><h1 class="disp">Diagnose. Fix.<br>Coach.</h1>' +
         '<p>Pick a stroke, spot the symptom, get the on-court fix — reasons, cues, demos, drills and games, ready to run.</p></div>' +
+        '<a class="visual-entry" href="#/visuals"><span class="disp">Visuals</span><span>6 coaching diagrams</span></a>' +
         '<div class="grid2">' + cards + '</div>' +
       '</main>'
     );
@@ -5104,6 +5456,7 @@
       '<main class="view">' +
         '<div class="lede"><h1 class="disp">'+(stroke?stroke.label:'')+'</h1>' +
         '<p>What are you seeing on court? Tap the closest match.</p></div>' +
+        '<a class="visual-entry" href="'+visualRoute('sequence',strokeId,'#/'+strokeId)+'"><span class="disp">Visual guide</span><span>View sequence</span></a>' +
         '<div class="symgrid">' + cards + '</div>' +
       '</main>'
     );
@@ -5119,6 +5472,16 @@
       return '<div class="chip"><span class="cplabel">'+c.label+'</span><span class="cpstd">'+(std[c.id]||'')+'</span></div>';
     }).join('');
 
+    var visualLinks = new Map();
+    sym.causes.forEach(function(c){
+      relatedVisuals(strokeId,sym,c).forEach(function(item){
+        if(!visualLinks.has(item[0])) visualLinks.set(item[0],item);
+      });
+    });
+    var guides=Array.from(visualLinks.values()).map(function(item){
+      var mode=item[1]+(item[2]&&item[2]!=='window'?'/'+item[2]:'');
+      return '<a class="visual-open" href="'+visualRoute(item[0],mode,'#/'+strokeId+'/'+sym.id)+'">'+visuals[item[0]].title+'</a>';
+    }).join(' &nbsp; ');
     var causeCards = sym.causes.map(function(c){
       return '<button class="causecard" data-go="#/'+strokeId+'/'+sym.id+'/'+c.id+'">' +
         '<span class="body"><span class="clabel">'+c.label+'</span>' +
@@ -5132,6 +5495,7 @@
         '<p class="desc">'+sym.sub+'</p></div>' +
         '<div class="quickcheck"><div class="qhead">Quick check &mdash; scan these '+cps.length+' spots</div>' +
         '<div class="chiprow">'+chips+'</div></div>' +
+        (guides?'<nav aria-label="Related visuals">'+guides+'</nav>':'') +
         '<div class="sectionlabel">Likely causes</div>' +
         causeCards +
       '</main>'
@@ -5160,6 +5524,10 @@
     }
 
     var audienceTag = audience === 'kid' ? 'Kid mode' : 'Adult mode';
+    var linked=relatedVisuals(strokeId,sym,cause);
+    var from='#/'+strokeId+'/'+symId+'/'+causeId;
+    var coachingVisuals=linked.filter(function(item){return item[0]!=='court';});
+    var drillVisuals=linked.filter(function(item){return item[0]==='court';});
 
     return (
       '<main class="view">' +
@@ -5167,10 +5535,12 @@
         '<h1 class="disp">'+cause.label+'</h1></div>' +
         section('sec-reason','reason','Reason','--reason',cause.reason) +
         section('sec-remedy','remedy','Remedy','--remedy',cause.remedy) +
+        inlineVisuals(coachingVisuals,from) +
         section('sec-watch','watch','Watch Out For','--watch',[cause.watchFor]) +
         section('sec-comm','comm','Communication','--comm',comm,audienceTag) +
         section('sec-demo','demo','Demonstration','--demo',demo,audienceTag) +
         section('sec-drills','drills','Drills','--drills',cause.drills) +
+        inlineVisuals(drillVisuals,from) +
         section('sec-games','games','Games','--games',games,audienceTag) +
         section('sec-success','success','Fixed When','--success',[cause.successMarker]) +
         '<div class="foot">Courtside &mdash; a RallyPoint Coach reference. Adjust for the student in front of you.</div>' +
@@ -5186,6 +5556,8 @@
     else if(state.view === 'stroke') body = strokeView(state.strokeId);
     else if(state.view === 'symptom') body = symptomView(state.strokeId, state.symptomId);
     else if(state.view === 'cause') body = causeView(state.strokeId, state.symptomId, state.causeId);
+    else if(state.view === 'visuals') body = visualLibrary();
+    else if(state.view === 'visual') body = '<main class="view">'+visualCard(state.id,state.mode,state.detail,state.from,true)+'</main>';
     else body = homeView();
 
     app.innerHTML = headerHtml(state) + body;
@@ -5196,6 +5568,7 @@
       backBtn.addEventListener('click', function(){
         if(state.view === 'cause') go('#/'+state.strokeId+'/'+state.symptomId);
         else if(state.view === 'symptom') go('#/'+state.strokeId);
+        else if(state.view === 'visual') go(state.from||'#/visuals');
         else go('#/');
       });
     }
@@ -5210,6 +5583,7 @@
     });
   }
 
+  document.getElementById('app').addEventListener('click',handleVisualControl);
   window.addEventListener('hashchange', render);
   render();
 })();
